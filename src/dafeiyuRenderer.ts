@@ -1,7 +1,10 @@
-import idleUrl from './assets/dafeiyu/notail_idle.png';
-import blinkUrl from './assets/dafeiyu/notail_blink.png';
-import shyUrl from './assets/dafeiyu/notail_shy.png';
-import happyUrl from './assets/dafeiyu/notail_happy2.png';
+import { CHARACTER, type NormPoint } from './characterProfile';
+
+const P = CHARACTER.points;
+const C = CHARACTER.colors;
+const rgba = (rgb: [number, number, number], a: number | string) => `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a})`;
+const sp = (g: { spritePointToWorld: (x: number, y: number) => { x: number; y: number } }, pt: NormPoint) =>
+  g.spritePointToWorld(pt.x, pt.y);
 
 export interface DaFeiYuLayout {
   logicalW: number;
@@ -140,10 +143,10 @@ export class DaFeiYuRenderer {
         return img;
       };
       this.sprites = {
-        idle: mk(idleUrl),
-        blink: mk(blinkUrl),
-        shy: mk(shyUrl),
-        happy: mk(happyUrl),
+        idle: mk(CHARACTER.sprites.idle),
+        blink: mk(CHARACTER.sprites.blink),
+        shy: mk(CHARACTER.sprites.shy),
+        happy: mk(CHARACTER.sprites.happy),
       };
     }
     return this.sprites;
@@ -444,7 +447,7 @@ export class DaFeiYuRenderer {
     let gazeTy = 0;
     if (gazeTarget) {
       const g = this.computeGeom(now, layout);
-      const eyeWorld = g.spritePointToWorld(0.49, 0.495);
+      const eyeWorld = sp(g, P.gaze);
       const wdx = gazeTarget.x - eyeWorld.x;
       const wdy = gazeTarget.y - eyeWorld.y;
       const c = Math.cos(-this.bodyTilt);
@@ -462,7 +465,7 @@ export class DaFeiYuRenderer {
 
     // 2b) Whale tail physics (relative to waist anchor so rapid body shifts NEVER detach the tail!)
     const gTail = this.computeGeom(now, layout);
-    const tailRoot = gTail.spritePointToWorld(0.56, 0.785);
+    const tailRoot = sp(gTail, P.vineRoot);
     const wagSpeed = isHappy
       ? 0.015
       : this.typingHeat > 0.45
@@ -526,7 +529,7 @@ export class DaFeiYuRenderer {
     const charCenterX = charX + this.bodyShiftX;
     const charBaseY = baseCharY + breath;
     const drawW = layout.is108 ? 268 : 262;
-    const drawH = drawW * (278 / 224);
+    const drawH = drawW * (CHARACTER.spriteH / CHARACTER.spriteW);
     const pivotOff = 48;
     const pivotY = charBaseY - pivotOff;
 
@@ -792,14 +795,14 @@ export class DaFeiYuRenderer {
     // and NEVER floats on top of the keyboard or detaches when shifting left for mouseMode (Fixes #11).
     // Fade and hide smoothly while peeking from the screen edge so only her whale-hooded head shows.
     if (peekP <= 0.35) {
-      const tailRoot = g.spritePointToWorld(0.56, 0.785);
+      const tailRoot = sp(g, P.vineRoot);
       const tipX = tailRoot.x + this.tail.relX;
       const tipY = tailRoot.y + this.tail.relY;
       ctx.save();
       if (peekP > 0.05) {
         ctx.globalAlpha *= Math.max(0, 1 - (peekP - 0.05) / 0.30);
       }
-      this.drawWhaleTail(
+      this.drawVine(
         ctx,
         tailRoot.x,
         tailRoot.y,
@@ -834,7 +837,7 @@ export class DaFeiYuRenderer {
       ctx.drawImage(img, -g.drawW * 0.5, -g.drawH + g.pivotOff, g.drawW, g.drawH);
 
       // Live2D eye gaze toward mouse/keyboard when eyes are open
-      if (exprKey === 'idle') {
+      if (CHARACTER.liveEyes && exprKey === 'idle') {
         ctx.save();
         ctx.translate(-g.drawW * 0.5, -g.drawH + g.pivotOff);
         ctx.scale(g.drawW / 224, g.drawH / 278);
@@ -845,16 +848,16 @@ export class DaFeiYuRenderer {
       // Soft natural watercolor cheek blush strictly BELOW her eyes
       if (this.blushLevel > 0.08) {
         const cheeks = [
-          { x: (0.372 - 0.5) * g.drawW, y: 0.562 * g.drawH - g.drawH + g.pivotOff },
-          { x: (0.616 - 0.5) * g.drawW, y: 0.562 * g.drawH - g.drawH + g.pivotOff },
+          { x: (P.cheekL.x - 0.5) * g.drawW, y: P.cheekL.y * g.drawH - g.drawH + g.pivotOff },
+          { x: (P.cheekR.x - 0.5) * g.drawW, y: P.cheekR.y * g.drawH - g.drawH + g.pivotOff },
         ];
         for (const ch of cheeks) {
           const rX = 11.5 + this.blushLevel * 4.5;
           const rY = 6.2 + this.blushLevel * 2.2;
           const grad = ctx.createRadialGradient(ch.x, ch.y, 1, ch.x, ch.y, rX);
-          grad.addColorStop(0, `rgba(255, 110, 148, ${(this.blushLevel * 0.46).toFixed(3)})`);
-          grad.addColorStop(0.55, `rgba(255, 138, 170, ${(this.blushLevel * 0.22).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(255, 140, 170, 0)');
+          grad.addColorStop(0, rgba(C.blush, (this.blushLevel * 0.46).toFixed(3)));
+          grad.addColorStop(0.55, rgba(C.blush, (this.blushLevel * 0.22).toFixed(3)));
+          grad.addColorStop(1, rgba(C.blush, 0));
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.ellipse(ch.x, ch.y, rX, rY, 0, 0, Math.PI * 2);
@@ -862,7 +865,7 @@ export class DaFeiYuRenderer {
 
           if (this.blushLevel > 0.52) {
             const lineA = Math.min(1, (this.blushLevel - 0.52) / 0.40) * 0.36;
-            ctx.strokeStyle = `rgba(235, 88, 132, ${lineA.toFixed(3)})`;
+            ctx.strokeStyle = rgba(C.blushLines, lineA.toFixed(3));
             ctx.lineWidth = 1.05;
             ctx.lineCap = 'round';
             ctx.beginPath();
@@ -886,9 +889,9 @@ export class DaFeiYuRenderer {
     layout: DaFeiYuLayout,
   ): void {
     const g = this.computeGeom(now, layout);
-    const shL = g.spritePointToWorld(0.39, 0.653);
-    const shR = g.spritePointToWorld(0.61, 0.653);
-    const tailRoot = g.spritePointToWorld(0.56, 0.785);
+    const shL = sp(g, P.shoulderL);
+    const shR = sp(g, P.shoulderR);
+    const tailRoot = sp(g, P.vineRoot);
 
     const isHappy = !layout.privacyMode && layout.petEnergy > 0.25;
     const mouseMode =
@@ -900,7 +903,7 @@ export class DaFeiYuRenderer {
     for (const rp of this.ripples) {
       ctx.save();
       ctx.globalAlpha = rp.life * 0.82;
-      ctx.strokeStyle = '#67d8ff';
+      ctx.strokeStyle = C.pressRing;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.55, 0, 0, Math.PI * 2);
@@ -913,7 +916,7 @@ export class DaFeiYuRenderer {
     if (this.tail.phase > 0.12) {
       const tipX = tailRoot.x + this.tail.relX;
       const tipY = tailRoot.y + this.tail.relY;
-      this.drawWhaleTail(
+      this.drawVine(
         ctx,
         tailRoot.x,
         tailRoot.y,
@@ -940,8 +943,8 @@ export class DaFeiYuRenderer {
     let rTargetX: number;
     let rTargetY: number;
     if (layout.privacyMode) {
-      const eyeL = g.spritePointToWorld(0.390, 0.476);
-      const eyeR = g.spritePointToWorld(0.598, 0.476);
+      const eyeL = sp(g, P.eyeL);
+      const eyeR = sp(g, P.eyeR);
       const shyBob = Math.sin(now * 0.008) * 1.4;
       lTargetX = eyeL.x;
       lTargetY = eyeL.y + shyBob;
@@ -1009,12 +1012,18 @@ export class DaFeiYuRenderer {
       ctx.save();
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.font = '14px sans-serif';
-      ctx.fillText(p.kind === 'heart' ? '💙' : '💧', p.x, p.y);
+      ctx.fillText(p.kind === 'heart' ? CHARACTER.particles.heart : CHARACTER.particles.drop, p.x, p.y);
       ctx.restore();
     }
   }
 
-  private drawWhaleTail(
+  /**
+   * Flower vine (replaces the whale tail). Same motion inputs as before: it grows from the waist,
+   * sways gently while idle, and reaches over to press keys with the little flower at its tip.
+   * 'back' layer = whole vine behind body & keyboard; 'front' layer = the reaching half + flower,
+   * drawn over the keyboard only while pressing a key.
+   */
+  private drawVine(
     ctx: CanvasRenderingContext2D,
     rootX: number,
     rootY: number,
@@ -1025,10 +1034,10 @@ export class DaFeiYuRenderer {
     logicalW: number,
     layer: 'back' | 'front',
   ): void {
+    // Control point: identical routing to the old tail so it wraps round the right hip
+    // and never cuts across her body or face.
     const idleCtrlX = rootX + 52;
     const idleCtrlY = rootY - 6;
-    // Smoothly wrap around the right hip and sweep over the keyboard deck when slapping far-left keys
-    // so the whale tail never cuts across her torso or face!
     const crossLeft = Math.max(0, Math.min(1, (rootX + 24 - tipX) / 145));
     const nearSlapCtrlX = Math.min(logicalW - 18, Math.max(rootX + 94, tipX + 42));
     const nearSlapCtrlY = Math.min(rootY - 42, (rootY + tipY) * 0.5 - 64);
@@ -1036,146 +1045,186 @@ export class DaFeiYuRenderer {
     const farSlapCtrlY = Math.max(rootY + 28, tipY - 14);
     const slapCtrlX = nearSlapCtrlX + (farSlapCtrlX - nearSlapCtrlX) * crossLeft;
     const slapCtrlY = nearSlapCtrlY + (farSlapCtrlY - nearSlapCtrlY) * crossLeft;
-
     const ctrlX = idleCtrlX + (slapCtrlX - idleCtrlX) * slapPhase;
     const ctrlY = idleCtrlY + (slapCtrlY - idleCtrlY) * slapPhase;
 
-    const steps = 14;
-    const pts: Array<{ x: number; y: number; nx: number; ny: number; r: number }> = [];
-    for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * 0.90;
+    const at = (t: number) => {
       const omt = 1 - t;
       const x = omt * omt * rootX + 2 * omt * t * ctrlX + t * t * tipX;
       const y = omt * omt * rootY + 2 * omt * t * ctrlY + t * t * tipY;
       const tx = 2 * omt * (ctrlX - rootX) + 2 * t * (tipX - ctrlX);
       const ty = 2 * omt * (ctrlY - rootY) + 2 * t * (tipY - ctrlY);
       const len = Math.max(0.001, Math.hypot(tx, ty));
-      const nx = -ty / len;
-      const ny = tx / len;
-      const r = t < 0.14 ? 7.2 + (t / 0.14) * 2.8 : 10.0 * (1 - ((t - 0.14) / 0.86) * 0.56);
-      pts.push({ x, y, nx, ny, r });
+      return { x, y, nx: -ty / len, ny: tx / len, ang: Math.atan2(ty, tx) };
+    };
+
+    const steps = 18;
+    const pts: Array<{ x: number; y: number; nx: number; ny: number; r: number }> = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * 0.94;
+      const p = at(t);
+      pts.push({ ...p, r: 5.4 - t * 3.0 });
     }
 
     const startIdx = layer === 'front' ? Math.floor(steps * 0.42) : 0;
-    const drawFluke = layer === 'front' ? true : slapPhase <= 0.12;
-    const tipAng = Math.atan2(tipY - ctrlY, tipX - ctrlX) + wagAngle;
+    const startT = (startIdx / steps) * 0.94;
+    const drawTip = layer === 'front' ? true : slapPhase <= 0.12;
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // Soft shadow on the key being pressed
     if (layer === 'front' && slapPhase > 0.25) {
-      ctx.save();
-      ctx.fillStyle = 'rgba(20, 40, 88, 0.22)';
+      ctx.fillStyle = C.pressShadow;
       ctx.beginPath();
-      ctx.ellipse(tipX, tipY + 6, 22, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(tipX, tipY + 5, 16, 9, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
     }
 
+    // 1) Stem
     const stemGrad = ctx.createLinearGradient(rootX, rootY, tipX, tipY);
-    stemGrad.addColorStop(0, 'rgba(24, 34, 68, 0.92)');
-    stemGrad.addColorStop(0.18, '#1d3269');
-    stemGrad.addColorStop(0.55, '#2957a4');
-    stemGrad.addColorStop(1, '#52b2eb');
-
+    stemGrad.addColorStop(0, C.vineStem[0]);
+    stemGrad.addColorStop(0.5, C.vineStem[1]);
+    stemGrad.addColorStop(1, C.vineStem[2]);
     ctx.beginPath();
-    ctx.moveTo(
-      pts[startIdx].x + pts[startIdx].nx * pts[startIdx].r,
-      pts[startIdx].y + pts[startIdx].ny * pts[startIdx].r,
-    );
-    for (let i = startIdx + 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x + pts[i].nx * pts[i].r, pts[i].y + pts[i].ny * pts[i].r);
-    }
-    for (let i = pts.length - 1; i >= startIdx; i--) {
-      ctx.lineTo(pts[i].x - pts[i].nx * pts[i].r, pts[i].y - pts[i].ny * pts[i].r);
-    }
+    ctx.moveTo(pts[startIdx].x + pts[startIdx].nx * pts[startIdx].r, pts[startIdx].y + pts[startIdx].ny * pts[startIdx].r);
+    for (let i = startIdx + 1; i < pts.length; i++) ctx.lineTo(pts[i].x + pts[i].nx * pts[i].r, pts[i].y + pts[i].ny * pts[i].r);
+    for (let i = pts.length - 1; i >= startIdx; i--) ctx.lineTo(pts[i].x - pts[i].nx * pts[i].r, pts[i].y - pts[i].ny * pts[i].r);
     ctx.closePath();
     ctx.fillStyle = stemGrad;
     ctx.fill();
 
-    const edgeStart = Math.max(1, startIdx);
-    ctx.strokeStyle = '#16203d';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let i = edgeStart; i < pts.length; i++) {
-      const px = pts[i].x + pts[i].nx * pts[i].r;
-      const py = pts[i].y + pts[i].ny * pts[i].r;
-      if (i === edgeStart) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
+    ctx.strokeStyle = C.vineOutline;
+    ctx.lineWidth = 1.8;
+    for (const side of [1, -1]) {
+      ctx.beginPath();
+      for (let i = Math.max(1, startIdx); i < pts.length; i++) {
+        const px = pts[i].x + side * pts[i].nx * pts[i].r;
+        const py = pts[i].y + side * pts[i].ny * pts[i].r;
+        if (i === Math.max(1, startIdx)) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
     }
-    ctx.stroke();
-    ctx.beginPath();
-    for (let i = edgeStart; i < pts.length; i++) {
-      const px = pts[i].x - pts[i].nx * pts[i].r;
-      const py = pts[i].y - pts[i].ny * pts[i].r;
-      if (i === edgeStart) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.stroke();
 
-    const hlStart = Math.max(2, startIdx);
-    ctx.strokeStyle = 'rgba(170, 232, 255, 0.48)';
-    ctx.lineWidth = 3.0;
+    ctx.strokeStyle = C.vineHighlight;
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    for (let i = hlStart; i < pts.length; i++) {
-      const hx = pts[i].x + pts[i].nx * (pts[i].r * 0.35);
-      const hy = pts[i].y + pts[i].ny * (pts[i].r * 0.35);
-      if (i === hlStart) ctx.moveTo(hx, hy);
+    for (let i = Math.max(2, startIdx); i < pts.length - 1; i++) {
+      const hx = pts[i].x + pts[i].nx * pts[i].r * 0.4;
+      const hy = pts[i].y + pts[i].ny * pts[i].r * 0.4;
+      if (i === Math.max(2, startIdx)) ctx.moveTo(hx, hy);
       else ctx.lineTo(hx, hy);
     }
     ctx.stroke();
 
-    if (!drawFluke) {
-      ctx.restore();
-      return;
+    // 2) Curly tendril
+    const tendrilT = 0.62;
+    if (tendrilT >= startT) {
+      const b = at(tendrilT);
+      const curlDir = -1;
+      ctx.strokeStyle = C.vineStem[1];
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      const ox = b.x - b.nx * 3;
+      const oy = b.y - b.ny * 3;
+      ctx.moveTo(ox, oy);
+      const baseAng = b.ang + curlDir * (1.2 + wagAngle * 0.6);
+      for (let k = 1; k <= 16; k++) {
+        const u = k / 16;
+        const r = 11 * (1 - u * 0.75);
+        const a = baseAng + curlDir * u * Math.PI * 2.2;
+        ctx.lineTo(ox + Math.cos(baseAng) * 10 * u + Math.cos(a) * r * u, oy + Math.sin(baseAng) * 10 * u + Math.sin(a) * r * u);
+      }
+      ctx.stroke();
     }
 
-    ctx.save();
-    ctx.translate(tipX, tipY);
-    ctx.rotate(tipAng);
-    const sq = this.tail.squash;
-    const scaleMult = 1.05 + slapPhase * 0.10;
-    ctx.scale(scaleMult * (1 + sq * 0.16), scaleMult * (1 - sq * 0.10));
+    // 3) Leaves, alternating sides, swaying with the wag
+    const leaves: Array<[number, 1 | -1, number]> = [
+      [0.26, 1, 9.5],
+      [0.46, -1, 8.6],
+      [0.7, 1, 7.4],
+    ];
+    for (const [t, side, size] of leaves) {
+      if (t < startT) continue;
+      const b = at(t);
+      const r = 5.4 - t * 3.0;
+      const lx = b.x + side * b.nx * r * 0.8;
+      const ly = b.y + side * b.ny * r * 0.8;
+      const ang = b.ang + side * (0.95 + wagAngle * 0.9);
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(size * 0.5, -size * 0.55, size * 1.35, 0);
+      ctx.quadraticCurveTo(size * 0.5, size * 0.55, 0, 0);
+      ctx.fillStyle = C.leaf;
+      ctx.fill();
+      ctx.strokeStyle = C.vineOutline;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.strokeStyle = C.leafVein;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(1, 0);
+      ctx.lineTo(size * 1.1, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
 
-    const flukeGrad = ctx.createRadialGradient(-6, 0, 2, 4, 0, 28);
-    flukeGrad.addColorStop(0, '#96ecff');
-    flukeGrad.addColorStop(0.38, '#4ba8e6');
-    flukeGrad.addColorStop(0.78, '#26539e');
-    flukeGrad.addColorStop(1, '#182f68');
+    // 4) Flower at the tip: a closed bud while idle, opens up while pressing a key
+    if (drawTip) {
+      const end = at(1);
+      const open = Math.max(0, Math.min(1, slapPhase));
+      const sq = this.tail.squash;
+      ctx.save();
+      ctx.translate(tipX, tipY);
+      ctx.rotate(end.ang + wagAngle);
+      ctx.scale(1 + sq * 0.18, 1 - sq * 0.12);
 
-    ctx.fillStyle = flukeGrad;
-    ctx.strokeStyle = '#151f3b';
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(-13, -4);
-    ctx.bezierCurveTo(-8, -19, 8, -30, 19, -23);
-    ctx.bezierCurveTo(22, -14, 14, -4, 3, 0);
-    ctx.bezierCurveTo(14, 4, 22, 14, 19, 23);
-    ctx.bezierCurveTo(8, 30, -8, 19, -13, 4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+      // sepals
+      ctx.fillStyle = C.vineStem[1];
+      ctx.strokeStyle = C.vineOutline;
+      ctx.lineWidth = 1.2;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(-5, 0);
+        ctx.quadraticCurveTo(-1, s * 5, 3, s * 2.5);
+        ctx.quadraticCurveTo(-1, s * 1.2, -5, 0);
+        ctx.fill();
+        ctx.stroke();
+      }
 
-    ctx.strokeStyle = 'rgba(215, 248, 255, 0.65)';
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.moveTo(-8, -2);
-    ctx.quadraticCurveTo(2, -11, 13, -17);
-    ctx.moveTo(-8, 2);
-    ctx.quadraticCurveTo(2, 11, 13, 17);
-    ctx.moveTo(-6, -1);
-    ctx.quadraticCurveTo(1, -6, 8, -9);
-    ctx.moveTo(-6, 1);
-    ctx.quadraticCurveTo(1, 6, 8, 9);
-    ctx.stroke();
+      const petals = 5;
+      const petalR = 3.6 + open * 3.4;
+      const dist = 1.5 + open * 4.2;
+      const spread = 0.55 + open * 0.45; // bud = petals bunched forward; flower = full circle
+      ctx.fillStyle = C.flowerPetal;
+      ctx.strokeStyle = C.flowerPetalOutline;
+      ctx.lineWidth = 1.3;
+      for (let k = 0; k < petals; k++) {
+        const a = ((k + 0.5) / petals - 0.5) * Math.PI * 2 * spread;
+        const cx = 4 + Math.cos(a) * dist;
+        const cy = Math.sin(a) * dist;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, petalR, petalR * (0.72 + open * 0.1), a, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (open > 0.3) {
+        ctx.globalAlpha *= Math.min(1, (open - 0.3) / 0.4);
+        ctx.fillStyle = C.flowerCenter;
+        ctx.strokeStyle = C.flowerPetalOutline;
+        ctx.beginPath();
+        ctx.arc(4, 0, 2.6 + open * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
-    ctx.fillStyle = 'rgba(230, 252, 255, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(-4, -7, 4.2, 2.2, -0.45, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
     ctx.restore();
   }
 
@@ -1212,9 +1261,9 @@ export class DaFeiYuRenderer {
 
     ctx.save();
     const grad = ctx.createLinearGradient(sx, sy, wx, wy);
-    grad.addColorStop(0, '#1f223b');
-    grad.addColorStop(0.65, '#272b4b');
-    grad.addColorStop(1, '#31365e');
+    grad.addColorStop(0, C.sleeve[0]);
+    grad.addColorStop(0.65, C.sleeve[1]);
+    grad.addColorStop(1, C.sleeve[2]);
 
     ctx.beginPath();
     ctx.moveTo(sx + nx * rSh, sy + ny * rSh);
@@ -1229,7 +1278,7 @@ export class DaFeiYuRenderer {
     ctx.arc(sx, sy, rSh, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = '#181a2e';
+    ctx.strokeStyle = C.sleeveOutline;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -1243,13 +1292,13 @@ export class DaFeiYuRenderer {
     ctx.save();
     ctx.translate(sx + ux * trimDist, sy + uy * trimDist);
     ctx.rotate(ang + Math.PI / 2);
-    ctx.strokeStyle = 'rgba(205, 212, 232, 0.85)';
+    ctx.strokeStyle = C.cuffTrim;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(-rCuff + 2, 0);
     ctx.lineTo(rCuff - 2, 0);
     ctx.stroke();
-    ctx.fillStyle = '#e7c67b';
+    ctx.fillStyle = C.cuffButton;
     ctx.beginPath();
     ctx.arc(0, 0, 1.5, 0, Math.PI * 2);
     ctx.fill();
@@ -1258,8 +1307,8 @@ export class DaFeiYuRenderer {
     ctx.save();
     ctx.translate(wx, wy);
     ctx.rotate(ang + Math.PI / 2);
-    ctx.fillStyle = '#f8f9fe';
-    ctx.strokeStyle = '#252844';
+    ctx.fillStyle = C.cuffFrill;
+    ctx.strokeStyle = C.cuffFrillOutline;
     ctx.lineWidth = 1.8;
     for (let i = -2; i <= 2; i++) {
       ctx.beginPath();
@@ -1276,8 +1325,8 @@ export class DaFeiYuRenderer {
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate(ang);
-    ctx.fillStyle = '#fde7df';
-    ctx.strokeStyle = '#3d2c35';
+    ctx.fillStyle = C.hand;
+    ctx.strokeStyle = C.handOutline;
     ctx.lineWidth = 2.0;
     ctx.beginPath();
     ctx.ellipse(0, 0, 8.4 * (1 + squash * 0.14), 8.2 * (1 - squash * 0.10), 0, 0, Math.PI * 2);
@@ -1329,9 +1378,9 @@ export class DaFeiYuRenderer {
 
       // 1) Navy sailor sleeve stub emerging from behind the vertical screen border (x = -18 .. +5.2)
       const sleeveGrad = ctx.createLinearGradient(-18, 0, 5.2, 0);
-      sleeveGrad.addColorStop(0, '#1f223b');
-      sleeveGrad.addColorStop(0.55, '#272b4b');
-      sleeveGrad.addColorStop(1, '#31365e');
+      sleeveGrad.addColorStop(0, C.sleeve[0]);
+      sleeveGrad.addColorStop(0.55, C.sleeve[1]);
+      sleeveGrad.addColorStop(1, C.sleeve[2]);
 
       ctx.fillStyle = sleeveGrad;
       ctx.beginPath();
@@ -1342,7 +1391,7 @@ export class DaFeiYuRenderer {
       ctx.closePath();
       ctx.fill();
 
-      ctx.strokeStyle = '#181a2e';
+      ctx.strokeStyle = C.sleeveOutline;
       ctx.lineWidth = 2.2;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -1354,20 +1403,20 @@ export class DaFeiYuRenderer {
       ctx.stroke();
 
       // Subtle silver sailor cuff trim + tiny gold button right inside the border edge
-      ctx.strokeStyle = 'rgba(205, 212, 232, 0.85)';
+      ctx.strokeStyle = C.cuffTrim;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(2.0, -9.4);
       ctx.lineTo(2.0, 9.4);
       ctx.stroke();
-      ctx.fillStyle = '#e7c67b';
+      ctx.fillStyle = C.cuffButton;
       ctx.beginPath();
       ctx.arc(2.0, 0, 1.5, 0, Math.PI * 2);
       ctx.fill();
 
       // 2) Scalloped white ruffled lace cuff flush along the border edge
-      ctx.fillStyle = '#f8f9fe';
-      ctx.strokeStyle = '#252844';
+      ctx.fillStyle = C.cuffFrill;
+      ctx.strokeStyle = C.cuffFrillOutline;
       ctx.lineWidth = 1.8;
       for (let i = -2; i <= 2; i++) {
         ctx.beginPath();
@@ -1380,8 +1429,8 @@ export class DaFeiYuRenderer {
       ctx.fill();
 
       // 3) Plump round peach chibi hand gripping inward onto the screen (x ≈ +6 .. +22)
-      ctx.fillStyle = '#fde7df';
-      ctx.strokeStyle = '#3d2c35';
+      ctx.fillStyle = C.hand;
+      ctx.strokeStyle = C.handOutline;
       ctx.lineWidth = 2.0;
       ctx.beginPath();
       ctx.ellipse(14.0, 0, 8.2, 7.8, 0, 0, Math.PI * 2);
@@ -1389,7 +1438,7 @@ export class DaFeiYuRenderer {
       ctx.stroke();
 
       // Soft warm blush shade on the lower curve of the plump hand
-      ctx.fillStyle = 'rgba(235, 168, 158, 0.24)';
+      ctx.fillStyle = C.handShade;
       ctx.beginPath();
       ctx.ellipse(14.8, 3.0, 5.2, 2.4, 0.12, 0, Math.PI * 2);
       ctx.fill();
