@@ -817,7 +817,7 @@ export class DaFeiYuRenderer {
     }
 
     let exprKey: 'idle' | 'blink' | 'shy' | 'happy' = 'idle';
-    if (layout.privacyMode) exprKey = 'blink';
+    if (layout.privacyMode) exprKey = CHARACTER.privacyFace;
     else if (isHappy || this.moodTier === 2) exprKey = 'happy';
     else if (this.moodTier === 1) exprKey = 'shy';
     else if (isBlinking) exprKey = 'blink';
@@ -986,6 +986,9 @@ export class DaFeiYuRenderer {
     this.rightHand.squash *= Math.exp(-14 * dt);
 
     const maxMouseReach = layout.is108 ? 96 : 88;
+    // Arms must reach all the way up to her eyes while covering them for a password.
+    const reachL = layout.privacyMode ? CHARACTER.privacyReach : mouseMode ? maxMouseReach : 72;
+    const reachR = layout.privacyMode ? CHARACTER.privacyReach : mouseMode ? 86 : 72;
     this.drawChubbyArm(
       ctx,
       shL.x,
@@ -994,7 +997,7 @@ export class DaFeiYuRenderer {
       this.leftHand.y,
       'left',
       this.leftHand.squash,
-      mouseMode ? maxMouseReach : 72,
+      reachL,
     );
     this.drawChubbyArm(
       ctx,
@@ -1004,8 +1007,14 @@ export class DaFeiYuRenderer {
       this.rightHand.y,
       'right',
       this.rightHand.squash,
-      mouseMode ? 86 : 72,
+      reachR,
     );
+
+    // 3b) The sprite's own puffy sleeves go back on top of the arm roots,
+    // so the drawn arms look like they come out from under the sleeves.
+    this.repaintSleeves(ctx, g, layout);
+    this.drawChubbyArm(ctx, shL.x, shL.y, this.leftHand.x, this.leftHand.y, 'left', this.leftHand.squash, reachL, true);
+    this.drawChubbyArm(ctx, shR.x, shR.y, this.rightHand.x, this.rightHand.y, 'right', this.rightHand.squash, reachR, true);
 
     // 4) Water droplets & hearts
     for (const p of this.particles) {
@@ -1258,6 +1267,35 @@ export class DaFeiYuRenderer {
     ctx.restore();
   }
 
+  /** Re-draws only the sleeve areas of the body sprite (CHARACTER.sleeveAreas) on top of the arms. */
+  private repaintSleeves(
+    ctx: CanvasRenderingContext2D,
+    g: ReturnType<DaFeiYuRenderer['computeGeom']>,
+    layout: DaFeiYuLayout,
+  ): void {
+    const img = this.ensureSprites().idle;
+    if (!img || !img.complete || img.naturalWidth <= 0) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, layout.logicalW, layout.kbCenterY - layout.kbHeight * 0.36);
+    ctx.clip();
+    ctx.translate(g.charCenterX, g.pivotY);
+    ctx.rotate(this.bodyTilt);
+    ctx.scale(1 + this.bodyBob * 0.022, 1 - this.bodyBob * 0.018);
+    const ox = -g.drawW * 0.5;
+    const oy = -g.drawH + g.pivotOff;
+    ctx.beginPath();
+    for (const a of CHARACTER.sleeveAreas) {
+      const cx = ox + a.x * g.drawW;
+      const cy = oy + a.y * g.drawH;
+      ctx.moveTo(cx + a.rx * g.drawW, cy);
+      ctx.ellipse(cx, cy, a.rx * g.drawW, a.ry * g.drawH, 0, 0, Math.PI * 2);
+    }
+    ctx.clip();
+    ctx.drawImage(img, ox, oy, g.drawW, g.drawH);
+    ctx.restore();
+  }
+
   private drawChubbyArm(
     ctx: CanvasRenderingContext2D,
     sx: number,
@@ -1267,6 +1305,7 @@ export class DaFeiYuRenderer {
     side: 'left' | 'right',
     squash: number,
     maxLen: number,
+    handOnly = false,
   ): void {
     const dx = targetX - sx;
     const dy = targetY - sy;
@@ -1290,6 +1329,7 @@ export class DaFeiYuRenderer {
     const midY = (sy + wy) * 0.5 + ny * (sgn * 2.5);
 
     ctx.save();
+    if (!handOnly) {
     const grad = ctx.createLinearGradient(sx, sy, wx, wy);
     grad.addColorStop(0, C.sleeve[0]);
     grad.addColorStop(0.65, C.sleeve[1]);
@@ -1350,6 +1390,8 @@ export class DaFeiYuRenderer {
     ctx.ellipse(0, -0.5, 10.2, 3.6, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
+
+    }
 
     // Pure round chibi hand (zero thumb!)
     ctx.save();

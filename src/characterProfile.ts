@@ -48,6 +48,18 @@ export interface CharacterProfile {
    */
   liveEyes: boolean;
 
+  /**
+   * Sleeve areas of the sprite (normalized ellipses: centre x/y, radius rx/ry).
+   * These parts of the sprite are painted again OVER the drawn arms, so the arms
+   * appear to come out from underneath the sleeves. Use [] to disable.
+   */
+  sleeveAreas: Array<{ x: number; y: number; rx: number; ry: number }>;
+
+  /** Face shown while you type a password (her hands cover her eyes). */
+  privacyFace: 'idle' | 'blink' | 'shy' | 'happy';
+  /** How far (logical px) the arms may stretch to cover her eyes. */
+  privacyReach: number;
+
   colors: {
     /** Sleeve gradient from shoulder → cuff. */
     sleeve: [string, string, string];
@@ -107,6 +119,14 @@ export const CHARACTER: CharacterProfile = {
   },
 
   liveEyes: false,
+
+  sleeveAreas: [
+    { x: 0.31, y: 0.77, rx: 0.095, ry: 0.085 },
+    { x: 0.715, y: 0.77, rx: 0.095, ry: 0.085 },
+  ],
+
+  privacyFace: 'shy',
+  privacyReach: 130,
 
   // Sampled from the viola girl's sleeves, skin and outline.
   colors: {
