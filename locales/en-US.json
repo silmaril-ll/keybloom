@@ -5,7 +5,7 @@
     "code": "en-US"
   },
   "menu": {
-    "header": "🐈‍⬛ KuroCat",
+    "header": "🌸 Keybloom",
     "close_title": "Close menu (Esc)",
     "tab_appearance": "🐱 Pet & Looks",
     "tab_system": "⚙️ Keys · OBS · Sys",
@@ -120,7 +120,7 @@
     "calico": "Calico",
     "tuxedo": "Tuxedo",
     "siamese": "Siamese",
-    "dafeiyu": "🐳 BigFish"
+    "dafeiyu": "🌸 Pengpeng"
   },
   "toast": {
     "checking": "🔍 Checking for updates...",
@@ -139,8 +139,8 @@
     "game_admin_hint": "Game runs as Admin · elevate to sync keys"
   },
   "tray": {
-    "tooltip": "KuroCat",
-    "tooltip_admin": "KuroCat (Admin · Game Input Ready)",
+    "tooltip": "Keybloom",
+    "tooltip_admin": "Keybloom (Admin · Game Input Ready)",
     "toggle_show": "Show / Hide KuroCat",
     "pause_guard": "Pause Hooks & Hide (Anti-Cheat Safe)",
     "admin_ready": "✓ Running as Administrator",
@@ -185,7 +185,7 @@
     "fps_60": "Smooth 60 FPS (Default)",
     "fps_30": "Eco 30 FPS (Lower CPU/GPU)",
     "reset_pos": "Reset to Bottom-Right",
-    "desktop_shortcut": "Create Desktop Shortcut (KuroCat)",
+    "desktop_shortcut": "Create Desktop Shortcut (Keybloom)",
     "mac_input_menu": "Input Hooks & Permissions",
     "mac_reset_perms": "Reset Permissions & Re-authorize (After Upgrade)",
     "mac_reconnect": "Reconnect Input Hooks (Karabiner Fix)",
@@ -195,6 +195,6 @@
     "check_update": "Check for Updates (v{ver})",
     "interact_menu": "Companion",
     "system_menu": "Preferences",
-    "quit": "Quit KuroCat"
+    "quit": "Quit Keybloom"
   }
 }

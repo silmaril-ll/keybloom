@@ -572,7 +572,7 @@ pub fn refresh_tray_language(app: &AppHandle) {
         if let Some(tray) = app.tray_by_id("kuro-tray") {
             let _ = tray.set_menu(Some(new_menu));
             let tip = if paused {
-                format!("KuroCat ({})", t(&settings.language, "tray.pause_guard"))
+                format!("Keybloom ({})", t(&settings.language, "tray.pause_guard"))
             } else {
                 default_tray_tooltip(&settings.language)
             };
@@ -713,7 +713,7 @@ pub fn setup_tray(app: &AppHandle, initial: &AppSettings) -> tauri::Result<()> {
                     let lang = state.settings.lock().unwrap().language.clone();
                     if let Some(tray) = app.tray_by_id("kuro-tray") {
                         let tip = if next {
-                            format!("KuroCat ({})", t(&lang, "tray.pause_guard"))
+                            format!("Keybloom ({})", t(&lang, "tray.pause_guard"))
                         } else {
                             default_tray_tooltip(&lang)
                         };

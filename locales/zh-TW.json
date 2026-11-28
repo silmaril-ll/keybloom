@@ -5,7 +5,7 @@
     "code": "zh-TW"
   },
   "menu": {
-    "header": "🐈‍⬛ KuroCat 小黑貓",
+    "header": "🌸 Keybloom",
     "close_title": "關閉選單 (Esc)",
     "tab_appearance": "🐱 外觀與互動",
     "tab_system": "⚙️ 鍵盤·OBS·系統",
@@ -120,7 +120,7 @@
     "calico": "三花貓",
     "tuxedo": "乳牛貓",
     "siamese": "暹羅貓",
-    "dafeiyu": "🐳 大肥魚"
+    "dafeiyu": "🌸 怦怦"
   },
   "toast": {
     "checking": "🔍 正在檢查新版本...",
@@ -139,8 +139,8 @@
     "game_admin_hint": "遊戲以管理員執行，提權後可同步鍵鼠"
   },
   "tray": {
-    "tooltip": "KuroCat",
-    "tooltip_admin": "KuroCat（系統管理員 · 遊戲模式就緒）",
+    "tooltip": "Keybloom",
+    "tooltip_admin": "Keybloom（系統管理員 · 遊戲模式就緒）",
     "toggle_show": "顯示 / 隱藏小黑貓",
     "pause_guard": "暫停監聽並隱藏（遊戲反作弊護航）",
     "admin_ready": "✓ 已以系統管理員執行（遊戲鍵鼠就緒）",
@@ -185,7 +185,7 @@
     "fps_60": "流暢 60 FPS（預設）",
     "fps_30": "省電 30 FPS（舊電腦推薦）",
     "reset_pos": "重設位置到右下角",
-    "desktop_shortcut": "建立桌面捷徑 (KuroCat)",
+    "desktop_shortcut": "建立桌面捷徑 (Keybloom)",
     "mac_input_menu": "鍵盤監聽與權限",
     "mac_reset_perms": "重設舊權限並重新授權（升級後無動畫點此）",
     "mac_reconnect": "重新連線鍵盤監聽（相容 Karabiner）",
@@ -195,6 +195,6 @@
     "check_update": "檢查更新 (v{ver})",
     "interact_menu": "陪伴與互動",
     "system_menu": "偏好與系統",
-    "quit": "結束 KuroCat"
+    "quit": "結束 Keybloom"
   }
 }

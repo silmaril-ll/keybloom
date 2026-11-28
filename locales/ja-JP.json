@@ -5,7 +5,7 @@
     "code": "ja-JP"
   },
   "menu": {
-    "header": "🐈‍⬛ KuroCat 黒猫",
+    "header": "🌸 Keybloom",
     "close_title": "メニューを閉じる (Esc)",
     "tab_appearance": "🐱 見た目・反応",
     "tab_system": "⚙️ キー・OBS・設定",
@@ -120,7 +120,7 @@
     "calico": "三毛猫",
     "tuxedo": "ハチワレ",
     "siamese": "シャム猫",
-    "dafeiyu": "🐳 クジラ娘"
+    "dafeiyu": "🌸 ドキドキ"
   },
   "toast": {
     "checking": "🔍 アップデートを確認中...",
@@ -139,8 +139,8 @@
     "game_admin_hint": "管理者実行中のゲーム · 昇格で入力同期"
   },
   "tray": {
-    "tooltip": "KuroCat",
-    "tooltip_admin": "KuroCat（管理者 · ゲーム入力対応）",
+    "tooltip": "Keybloom",
+    "tooltip_admin": "Keybloom（管理者 · ゲーム入力対応）",
     "toggle_show": "KuroCat を表示 / 非表示",
     "pause_guard": "入力監視を一時停止して隠す（アンチチート対策）",
     "admin_ready": "✓ 管理者権限で実行中",
@@ -185,7 +185,7 @@
     "fps_60": "なめらか 60 FPS（標準）",
     "fps_30": "省電力 30 FPS（低負荷）",
     "reset_pos": "右下に位置をリセット",
-    "desktop_shortcut": "デスクトップショートカット作成 (KuroCat)",
+    "desktop_shortcut": "デスクトップショートカット作成 (Keybloom)",
     "mac_input_menu": "入力監視と権限",
     "mac_reset_perms": "古い権限をリセットして再許可（更新後に動かない時）",
     "mac_reconnect": "入力監視を再接続（Karabiner 対応）",
@@ -195,6 +195,6 @@
     "check_update": "アップデートを確認 (v{ver})",
     "interact_menu": "反応・ガード",
     "system_menu": "環境設定",
-    "quit": "KuroCat を終了"
+    "quit": "Keybloom を終了"
   }
 }

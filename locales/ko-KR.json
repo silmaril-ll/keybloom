@@ -5,7 +5,7 @@
     "code": "ko-KR"
   },
   "menu": {
-    "header": "🐈‍⬛ KuroCat 검은 고양이",
+    "header": "🌸 Keybloom",
     "close_title": "메뉴 닫기 (Esc)",
     "tab_appearance": "🐱 외형·반응",
     "tab_system": "⚙️ 키보드·OBS·설정",
@@ -120,7 +120,7 @@
     "calico": "삼색이",
     "tuxedo": "턱시도",
     "siamese": "샴 고양이",
-    "dafeiyu": "🐳 고래소녀"
+    "dafeiyu": "🌸 두근두근"
   },
   "toast": {
     "checking": "🔍 업데이트 확인 중...",
@@ -139,8 +139,8 @@
     "game_admin_hint": "관리자 권한 게임 · 승격 후 키 동기화"
   },
   "tray": {
-    "tooltip": "KuroCat",
-    "tooltip_admin": "KuroCat (관리자 · 게임 입력 준비됨)",
+    "tooltip": "Keybloom",
+    "tooltip_admin": "Keybloom (관리자 · 게임 입력 준비됨)",
     "toggle_show": "KuroCat 표시 / 숨기기",
     "pause_guard": "입력 감지 일시정지 및 숨기기 (안티치트 보호)",
     "admin_ready": "✓ 관리자 권한으로 실행 중",
@@ -185,7 +185,7 @@
     "fps_60": "부드럽게 60 FPS (기본)",
     "fps_30": "절전 30 FPS (저사양 추천)",
     "reset_pos": "우측 하단으로 위치 초기화",
-    "desktop_shortcut": "바탕화면 바로가기 만들기 (KuroCat)",
+    "desktop_shortcut": "바탕화면 바로가기 만들기 (Keybloom)",
     "mac_input_menu": "입력 감지 및 권한",
     "mac_reset_perms": "기존 권한 초기화 후 재인증 (업데이트 후 무반응 시)",
     "mac_reconnect": "입력 감지 다시 연결 (Karabiner 호환)",
@@ -195,6 +195,6 @@
     "check_update": "업데이트 확인 (v{ver})",
     "interact_menu": "동반 설정",
     "system_menu": "환경 설정",
-    "quit": "KuroCat 종료"
+    "quit": "Keybloom 종료"
   }
 }

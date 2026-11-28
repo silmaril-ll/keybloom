@@ -503,8 +503,8 @@ pub fn builtin_cats() -> Vec<CatSkinConfig> {
         },
         CatSkinConfig {
             id: "dafeiyu".to_string(),
-            name: "大肥鱼".to_string(),
-            emoji: Some("🐳".to_string()),
+            name: "怦怦".to_string(),
+            emoji: Some("🌸".to_string()),
             builtin: true,
             fur_color: "#2957a4".to_string(),
             fur_secondary_color: Some("#1d3269".to_string()),
