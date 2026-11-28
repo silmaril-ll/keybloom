@@ -1197,30 +1197,60 @@ export class DaFeiYuRenderer {
         ctx.stroke();
       }
 
-      const petals = 5;
-      const petalR = 3.6 + open * 3.4;
-      const dist = 1.5 + open * 4.2;
-      const spread = 0.55 + open * 0.45; // bud = petals bunched forward; flower = full circle
-      ctx.fillStyle = C.flowerPetal;
-      ctx.strokeStyle = C.flowerPetalOutline;
-      ctx.lineWidth = 1.3;
-      for (let k = 0; k < petals; k++) {
-        const a = ((k + 0.5) / petals - 0.5) * Math.PI * 2 * spread;
-        const cx = 4 + Math.cos(a) * dist;
-        const cy = Math.sin(a) * dist;
+      // Mini viola. Local frame: +x points along the vine toward the key, the flower faces the viewer.
+      // Closed bud while idle; opens into the five-petal viola face while pressing.
+      if (open < 0.2) {
+        ctx.fillStyle = C.flowerBud;
+        ctx.strokeStyle = C.flowerPetalOutline;
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, petalR, petalR * (0.72 + open * 0.1), a, 0, Math.PI * 2);
+        ctx.moveTo(-1, 0);
+        ctx.quadraticCurveTo(3, -5.5, 9, 0);
+        ctx.quadraticCurveTo(3, 5.5, -1, 0);
         ctx.fill();
         ctx.stroke();
-      }
-      if (open > 0.3) {
-        ctx.globalAlpha *= Math.min(1, (open - 0.3) / 0.4);
+      } else {
+        const k = 0.55 + open * 0.55; // petal size
+        ctx.save();
+        ctx.translate(5, 0);
+        ctx.rotate(-end.ang - wagAngle); // keep the viola upright on screen
+        ctx.scale(k, k);
+        ctx.strokeStyle = C.flowerPetalOutline;
+        ctx.lineWidth = 1.3 / k;
+        const petal = (cx: number, cy: number, rx: number, ry: number, rot: number, fill: string | CanvasGradient) => {
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.stroke();
+        };
+        // upper pair (back), side pair, lower petal (front)
+        petal(-3.4, -5.2, 5.4, 4.6, -0.5, C.violaUpper[0]);
+        petal(3.4, -5.2, 5.4, 4.6, 0.5, C.violaUpper[1]);
+        petal(-5.4, 0.6, 4.4, 3.6, -0.25, C.violaSide);
+        petal(5.4, 0.6, 4.4, 3.6, 0.25, C.violaSide);
+        const lowGrad = ctx.createLinearGradient(0, 0, 0, 9);
+        lowGrad.addColorStop(0, C.violaLower[0]);
+        lowGrad.addColorStop(1, C.violaLower[1]);
+        petal(0, 4.4, 5.2, 4.4, 0, lowGrad);
+        // little dark whisker lines on the lower petal
+        ctx.strokeStyle = C.violaVeins;
+        ctx.lineWidth = 0.8 / k;
+        ctx.beginPath();
+        for (const dx of [-1.8, 0, 1.8]) {
+          ctx.moveTo(dx * 0.4, 2);
+          ctx.lineTo(dx, 5.6);
+        }
+        ctx.stroke();
+        ctx.globalAlpha *= Math.min(1, (open - 0.2) / 0.4);
         ctx.fillStyle = C.flowerCenter;
         ctx.strokeStyle = C.flowerPetalOutline;
+        ctx.lineWidth = 1 / k;
         ctx.beginPath();
-        ctx.arc(4, 0, 2.6 + open * 0.8, 0, Math.PI * 2);
+        ctx.arc(0, 1.2, 1.9, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+        ctx.restore();
       }
       ctx.restore();
     }

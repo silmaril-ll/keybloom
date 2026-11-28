@@ -73,7 +73,11 @@ export interface CharacterProfile {
     leaf: string;
     leafVein: string;
     /** Flower at the vine tip (the part that presses keys). */
-    flowerPetal: string;
+    violaUpper: [string, string];
+    violaSide: string;
+    violaLower: [string, string];
+    violaVeins: string;
+    flowerBud: string;
     flowerPetalOutline: string;
     flowerCenter: string;
     /** Soft ring drawn on the key when the vine presses it. */
@@ -87,34 +91,33 @@ export interface CharacterProfile {
 
 export const CHARACTER: CharacterProfile = {
   sprites: { idle: idleUrl, blink: blinkUrl, shy: shyUrl, happy: happyUrl },
-  // TODO(art): set to the real size of the new images.
-  spriteW: 224,
-  spriteH: 278,
+  spriteW: 512,
+  spriteH: 768,
 
-  // TODO(art): re-measure on the new idle image. Current values fit the placeholder art.
+  // Measured on the viola girl's idle image (1024×1536 original).
   points: {
-    gaze: { x: 0.49, y: 0.495 },
-    eyeL: { x: 0.39, y: 0.476 },
-    eyeR: { x: 0.598, y: 0.476 },
-    shoulderL: { x: 0.39, y: 0.653 },
-    shoulderR: { x: 0.61, y: 0.653 },
-    vineRoot: { x: 0.56, y: 0.785 },
-    cheekL: { x: 0.372, y: 0.562 },
-    cheekR: { x: 0.616, y: 0.562 },
+    gaze: { x: 0.512, y: 0.545 },
+    eyeL: { x: 0.385, y: 0.545 },
+    eyeR: { x: 0.64, y: 0.545 },
+    shoulderL: { x: 0.303, y: 0.825 },
+    shoulderR: { x: 0.723, y: 0.825 },
+    vineRoot: { x: 0.64, y: 0.9 },
+    cheekL: { x: 0.37, y: 0.6 },
+    cheekR: { x: 0.66, y: 0.6 },
   },
 
   liveEyes: false,
 
-  // TODO(art): pick from the new character's dress / skin colours.
+  // Sampled from the viola girl's sleeves, skin and outline.
   colors: {
-    sleeve: ['#e98fae', '#f2a9c0', '#f8c6d4'],
-    sleeveOutline: '#7a3b52',
-    cuffTrim: 'rgba(255, 240, 246, 0.85)',
-    cuffButton: '#f6d36b',
-    cuffFrill: '#fffaf3',
-    cuffFrillOutline: '#7a3b52',
-    hand: '#fde7df',
-    handOutline: '#5a3a3f',
+    sleeve: ['#d9719f', '#f08fb4', '#fdb0c8'],
+    sleeveOutline: '#551244',
+    cuffTrim: 'rgba(255, 228, 238, 0.7)',
+    cuffButton: 'transparent',
+    cuffFrill: '#fbd3e0',
+    cuffFrillOutline: '#551244',
+    hand: '#fee7d3',
+    handOutline: '#6b2a4f',
     handShade: 'rgba(235, 168, 158, 0.24)',
     blush: [255, 110, 148],
     blushLines: [235, 88, 132],
@@ -124,10 +127,16 @@ export const CHARACTER: CharacterProfile = {
     vineHighlight: 'rgba(214, 245, 186, 0.55)',
     leaf: '#6fb552',
     leafVein: 'rgba(36, 78, 30, 0.55)',
-    flowerPetal: '#ffb3c9',
-    flowerPetalOutline: '#a44a68',
-    flowerCenter: '#ffd95e',
-    pressRing: '#ffc4d6',
+    // Mini viola at the vine tip: two upper petals (peach, violet), two side petals (pink),
+    // one lower petal (white fading to violet), golden centre.
+    violaUpper: ['#f7a98a', '#8c72e6'],
+    violaSide: '#ee86b8',
+    violaLower: ['#fff4ee', '#a66fd8'],
+    violaVeins: 'rgba(70, 30, 110, 0.6)',
+    flowerBud: '#b77bdc',
+    flowerPetalOutline: '#551244',
+    flowerCenter: '#ffc93a',
+    pressRing: '#d9b8ff',
     pressShadow: 'rgba(36, 70, 31, 0.22)',
   },
 
