@@ -3,9 +3,11 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use tauri::{AppHandle, Emitter};
 
-const QIANYI_API_LATEST: &str = "https://qianyi.one/kurocat/releases/latest.json";
-const REPO_API_LATEST: &str = "https://api.github.com/repos/qianyiai/KuroCat/releases/latest";
-const REPO_RELEASES_PAGE: &str = "https://github.com/qianyiai/KuroCat/releases/latest";
+// Keybloom: updates come only from our own fork, never from the upstream KuroCat releases
+// (an upstream update would replace our character art with the original 大肥鱼).
+const QIANYI_API_LATEST: &str = "https://api.github.com/repos/silmaril-ll/keybloom/releases/latest";
+const REPO_API_LATEST: &str = "https://api.github.com/repos/silmaril-ll/keybloom/releases/latest";
+const REPO_RELEASES_PAGE: &str = "https://github.com/silmaril-ll/keybloom/releases/latest";
 
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
