@@ -1562,6 +1562,24 @@ fn handle_http_conn(
 mod tests {
     use super::*;
 
+    /// The HanaAgent plugin (integrations/hana-keybloom) posts these exact bodies to /hook?source=Hana.
+    #[test]
+    fn hana_plugin_payloads_parse() {
+        let ev = |body: serde_json::Value| parse_hook_payload(&body, Some("Hana"), None, None).expect("parsed");
+        let start = ev(json!({ "hook_event_name": "UserPromptSubmit" }));
+        assert_eq!(start.status.as_deref(), Some("working"));
+        assert_eq!(start.source.as_deref(), Some("Hana"));
+        let bash = ev(json!({ "hook_event_name": "PreToolUse", "tool_name": "bash" }));
+        assert_eq!(bash.status.as_deref(), Some("working"));
+        let edit = ev(json!({ "hook_event_name": "PreToolUse", "tool_name": "edit" }));
+        assert_eq!(edit.status.as_deref(), Some("working"));
+        let fail = ev(json!({ "hook_event_name": "PostToolUseFailure", "tool_name": "bash" }));
+        assert_eq!(fail.status.as_deref(), Some("error"));
+        let stop = ev(json!({ "hook_event_name": "Stop" }));
+        assert_eq!(stop.status.as_deref(), Some("done"));
+        println!("{:?}\n{:?}\n{:?}\n{:?}\n{:?}", start.text, bash.text, edit.text, fail.text, stop.text);
+    }
+
     #[test]
     fn parses_antigravity_lifecycle_hooks() {
         let pre_inv = json!({

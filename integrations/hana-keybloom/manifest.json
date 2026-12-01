@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "id": "keybloom-companion",
+  "name": "Keybloom 桌宠联动",
+  "version": "1.0.0",
+  "description": "Lets the Keybloom desktop companion react to what the agent is doing: thinking, reading, writing, running commands, errors and finishing. Talks only to Keybloom on this computer (127.0.0.1).",
+  "trust": "full-access",
+  "minAppVersion": "0.450.0"
+}
