@@ -24,6 +24,11 @@ export const CLOCK_SCALES: Record<Exclude<ClockSize, 'off'>, number> = { s: 1, m
 export function normalizeClockSize(raw: unknown): ClockSize {
   return raw === 'off' || raw === 's' || raw === 'l' ? raw : 'm';
 }
+/** Clock style chosen in the menu. */
+export type ClockStyle = 'plate' | 'tag' | 'keycap';
+export function normalizeClockStyle(raw: unknown): ClockStyle {
+  return raw === 'tag' || raw === 'keycap' ? raw : 'plate';
+}
 
 export interface CharacterProfile {
   /** Sprite URLs for the four expressions (all four must share the exact same pose & framing). */
@@ -189,7 +194,7 @@ export const CHARACTER: CharacterProfile = {
   clock: {
     enabled: true,
     utcOffset: 8,
-    style: 'keycap',
+    style: 'plate',
     corner: 'right',
     inset: 10,
     scale: 1.25,

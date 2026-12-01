@@ -1,4 +1,4 @@
-import { CHARACTER, CLOCK_SCALES, type ClockSize, type NormPoint } from './characterProfile';
+import { CHARACTER, CLOCK_SCALES, type ClockSize, type ClockStyle, type NormPoint } from './characterProfile';
 
 const P = CHARACTER.points;
 const C = CHARACTER.colors;
@@ -1027,8 +1027,9 @@ export class DaFeiYuRenderer {
 
     // 5) Little clock keycap sitting on the keyboard
     if (CHARACTER.clock.enabled && this.clockSize !== 'off') {
-      if (CHARACTER.clock.style === 'keycap') this.drawClockKeycap(ctx, layout);
-      else this.drawClockUnderKeyboard(ctx, layout, CHARACTER.clock.style);
+      const style = this.clockStyle ?? CHARACTER.clock.style;
+      if (style === 'keycap') this.drawClockKeycap(ctx, layout);
+      else this.drawClockUnderKeyboard(ctx, layout, style);
     }
   }
 
@@ -1036,6 +1037,11 @@ export class DaFeiYuRenderer {
   private clockSize: ClockSize = 'm';
   public setClockSize(size: ClockSize): void {
     this.clockSize = size;
+  }
+  /** Set from the menu; null = use CHARACTER.clock.style. */
+  private clockStyle: ClockStyle | null = null;
+  public setClockStyle(style: ClockStyle): void {
+    this.clockStyle = style;
   }
 
   /** HH:MM in CHARACTER.clock's time zone (fixed UTC offset, or the computer's local time). */

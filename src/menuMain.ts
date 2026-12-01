@@ -1,5 +1,5 @@
 import './style.css';
-import { normalizeClockSize, type ClockSize } from './characterProfile';
+import { normalizeClockSize, normalizeClockStyle, type ClockSize, type ClockStyle } from './characterProfile';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { DEFAULT_TAIL_KEY_IDS, type KeyboardOrientation, type TailKeyMode } from './catEngine';
@@ -34,6 +34,7 @@ interface AppSettings {
   tailKeyMode: TailKeyMode;
   tailKeyIds: string[];
   clockSize?: ClockSize;
+  clockStyle?: ClockStyle;
   obsEnabled: boolean;
   obsPort: number;
   obsHidePet: boolean;
@@ -94,6 +95,7 @@ let settings: AppSettings = {
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   clockSize: 'm',
+  clockStyle: 'plate',
   obsEnabled: false,
   obsPort: 27421,
   obsHidePet: false,
@@ -392,6 +394,10 @@ function syncUI(): void {
   const clockSize = normalizeClockSize(settings.clockSize);
   document.querySelectorAll<HTMLButtonElement>('[data-clocksize]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.clocksize === clockSize);
+  });
+  const clockStyle = normalizeClockStyle(settings.clockStyle);
+  document.querySelectorAll<HTMLButtonElement>('[data-clockstyle]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.clockstyle === clockStyle);
   });
 
   const activeCat = catList.find((c) => c.id === settings.catBreed) ?? catList[0];
@@ -699,6 +705,12 @@ async function bootstrap(): Promise<void> {
       const clockAttr = target.dataset.clocksize;
       if (clockAttr) {
         void applySettingsPatch({ clockSize: normalizeClockSize(clockAttr) });
+        return;
+      }
+
+      const clockStyleAttr = target.dataset.clockstyle;
+      if (clockStyleAttr) {
+        void applySettingsPatch({ clockStyle: normalizeClockStyle(clockStyleAttr) });
         return;
       }
 

@@ -334,6 +334,11 @@ export class KuroCatEngine {
     this.dafeiyu.setClockSize(size);
   }
 
+  /** Keybloom: clock style ('plate' / 'tag' / 'keycap'). */
+  public setClockStyle(style: import('./characterProfile').ClockStyle): void {
+    this.dafeiyu.setClockStyle(style);
+  }
+
   public setTailKeyConfig(mode: TailKeyMode, keyIds: readonly string[]): void {
     const valid: TailKeyMode =
       mode === 'custom' || mode === 'edge' || mode === 'off' ? mode : 'smart';
