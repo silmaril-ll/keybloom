@@ -1044,24 +1044,25 @@ export class DaFeiYuRenderer {
   private drawClockKeycap(ctx: CanvasRenderingContext2D, layout: DaFeiYuLayout): void {
     const c = CHARACTER.clock;
     const text = this.clockText();
-    const h = 22;
+    const k = c.scale;
+    const h = 22 * k;
     ctx.save();
-    ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
-    const w = Math.ceil(ctx.measureText(text).width) + 18;
+    ctx.font = `700 ${13 * k}px "Segoe UI", system-ui, sans-serif`;
+    const w = Math.ceil(ctx.measureText(text).width) + 18 * k;
     const side = c.corner === 'left' ? -1 : 1;
     ctx.translate(layout.kbCenterX, layout.kbCenterY);
     ctx.rotate(layout.kbTiltRad);
     const x = side * (layout.kbWidth / 2 - w / 2 - c.inset) - w / 2;
     const y = -layout.kbHeight / 2 - h + 4;
-    const r = 6;
+    const r = 6 * k;
     // drop shadow + darker key wall (gives the keycap its height)
     ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
     ctx.beginPath();
-    ctx.roundRect(x + 1, y + 4, w, h, r);
+    ctx.roundRect(x + 1, y + 4 * k, w, h, r);
     ctx.fill();
     ctx.fillStyle = c.colors.wall;
     ctx.beginPath();
-    ctx.roundRect(x, y + 2.5, w, h, r);
+    ctx.roundRect(x, y + 2.5 * k, w, h, r);
     ctx.fill();
     // key top
     ctx.fillStyle = c.colors.top;
@@ -1074,12 +1075,12 @@ export class DaFeiYuRenderer {
     // tiny accent (a flower dot on the left of the digits)
     ctx.fillStyle = c.colors.accent;
     ctx.beginPath();
-    ctx.arc(x + 7, y + h / 2, 2.2, 0, Math.PI * 2);
+    ctx.arc(x + 7 * k, y + h / 2, 2.2 * k, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = c.colors.text;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(text, x + w / 2 + 3, y + h / 2 + 0.5);
+    ctx.fillText(text, x + w / 2 + 3 * k, y + h / 2 + 0.5);
     ctx.restore();
   }
 

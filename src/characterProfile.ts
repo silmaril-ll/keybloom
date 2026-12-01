@@ -105,6 +105,8 @@ export interface CharacterProfile {
     /** Which end of the keyboard's top edge it stands on, and how far in from that end (px). */
     corner: 'left' | 'right';
     inset: number;
+    /** Size multiplier (1 = the size of a wide key). */
+    scale: number;
     colors: { top: string; wall: string; outline: string; text: string; accent: string };
   };
 
@@ -173,9 +175,10 @@ export const CHARACTER: CharacterProfile = {
 
   clock: {
     enabled: true,
-    utcOffset: null,
+    utcOffset: 8,
     corner: 'right',
     inset: 10,
+    scale: 1.25,
     colors: { top: '#fffaf6', wall: '#e3cfe6', outline: '#551244', text: '#551244', accent: '#ee86b8' },
   },
 
