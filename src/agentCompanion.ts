@@ -330,7 +330,9 @@ export class AgentCompanionController {
                 ? '❌'
                 : '🐾';
     el.dataset.tone = tone;
-    el.textContent = `${icon} ${prefix}${text}`;
+    // Keybloom: the coloured status dot (CSS ::before) replaces the emoji icon
+    void icon;
+    el.textContent = `${prefix}${text}`;
     el.classList.remove('hidden');
   }
 

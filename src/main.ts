@@ -649,6 +649,11 @@ function syncMenuUI(): void {
   engine.setKeyboardConfig(kbLayout, kbOrient);
   engine.setTailKeyConfig(tailMode, tailIds);
   engine.setClockSize(normalizeClockSize(settings.clockSize));
+  // Keybloom: agent status bubble text size follows the clock size (off -> medium)
+  agentBubbleEl?.style.setProperty(
+    '--agent-bubble-scale',
+    String({ off: 1, s: 0.85, m: 1, l: 1.2 }[normalizeClockSize(settings.clockSize)]),
+  );
   engine.setClockStyle(normalizeClockStyle(settings.clockStyle));
   engine.setFpsCap(fpsCapNum);
   engine3d?.setFpsCap(fpsCapNum);
