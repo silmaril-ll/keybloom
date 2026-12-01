@@ -1024,6 +1024,63 @@ export class DaFeiYuRenderer {
       ctx.fillText(p.kind === 'heart' ? CHARACTER.particles.heart : CHARACTER.particles.drop, p.x, p.y);
       ctx.restore();
     }
+
+    // 5) Little clock keycap sitting on the keyboard
+    if (CHARACTER.clock.enabled) this.drawClockKeycap(ctx, layout);
+  }
+
+  /** HH:MM in CHARACTER.clock's time zone (fixed UTC offset, or the computer's local time). */
+  private clockText(): string {
+    const d = new Date();
+    const off = CHARACTER.clock.utcOffset;
+    const t = off === null ? d : new Date(d.getTime() + d.getTimezoneOffset() * 60000 + off * 3600000);
+    return `${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`;
+  }
+
+  /**
+   * A wide keycap showing the time, standing on the keyboard's top edge (same tilt as the keyboard),
+   * styled like the floating key bubbles so it reads as part of the scene.
+   */
+  private drawClockKeycap(ctx: CanvasRenderingContext2D, layout: DaFeiYuLayout): void {
+    const c = CHARACTER.clock;
+    const text = this.clockText();
+    const h = 22;
+    ctx.save();
+    ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+    const w = Math.ceil(ctx.measureText(text).width) + 18;
+    const side = c.corner === 'left' ? -1 : 1;
+    ctx.translate(layout.kbCenterX, layout.kbCenterY);
+    ctx.rotate(layout.kbTiltRad);
+    const x = side * (layout.kbWidth / 2 - w / 2 - c.inset) - w / 2;
+    const y = -layout.kbHeight / 2 - h + 4;
+    const r = 6;
+    // drop shadow + darker key wall (gives the keycap its height)
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.beginPath();
+    ctx.roundRect(x + 1, y + 4, w, h, r);
+    ctx.fill();
+    ctx.fillStyle = c.colors.wall;
+    ctx.beginPath();
+    ctx.roundRect(x, y + 2.5, w, h, r);
+    ctx.fill();
+    // key top
+    ctx.fillStyle = c.colors.top;
+    ctx.strokeStyle = c.colors.outline;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+    ctx.fill();
+    ctx.stroke();
+    // tiny accent (a flower dot on the left of the digits)
+    ctx.fillStyle = c.colors.accent;
+    ctx.beginPath();
+    ctx.arc(x + 7, y + h / 2, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = c.colors.text;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x + w / 2 + 3, y + h / 2 + 0.5);
+    ctx.restore();
   }
 
   /**

@@ -97,6 +97,17 @@ export interface CharacterProfile {
     pressShadow: string;
   };
 
+  /** Small clock keycap standing on the keyboard (replaces a separate desktop clock widget). */
+  clock: {
+    enabled: boolean;
+    /** Fixed UTC offset in hours (e.g. 8 = Beijing), or null for the computer's own time zone. */
+    utcOffset: number | null;
+    /** Which end of the keyboard's top edge it stands on, and how far in from that end (px). */
+    corner: 'left' | 'right';
+    inset: number;
+    colors: { top: string; wall: string; outline: string; text: string; accent: string };
+  };
+
   /** Little floating particles when typing fast / pressing keys. */
   particles: { heart: string; drop: string };
 }
@@ -158,6 +169,14 @@ export const CHARACTER: CharacterProfile = {
     flowerCenter: '#ffc93a',
     pressRing: '#d9b8ff',
     pressShadow: 'rgba(36, 70, 31, 0.22)',
+  },
+
+  clock: {
+    enabled: true,
+    utcOffset: null,
+    corner: 'right',
+    inset: 10,
+    colors: { top: '#fffaf6', wall: '#e3cfe6', outline: '#551244', text: '#551244', accent: '#ee86b8' },
   },
 
   particles: { heart: '🌸', drop: '🍃' },
