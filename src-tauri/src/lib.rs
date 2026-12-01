@@ -914,6 +914,7 @@ fn get_agent_hooks_config(state: State<'_, AppState>) -> String {
 fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSettings) -> AppSettings {
     patch.scale = patch.scale.clamp(0.20, 1.50);
     patch.opacity = config::normalize_opacity(patch.opacity);
+    patch.clock_size = config::normalize_clock_size(&patch.clock_size);
     let clean_breed = sanitize_cat_id(&patch.cat_breed);
     patch.cat_breed = if cat_exists(&clean_breed) {
         clean_breed

@@ -1,4 +1,4 @@
-import { CHARACTER, type NormPoint } from './characterProfile';
+import { CHARACTER, CLOCK_SCALES, type ClockSize, type NormPoint } from './characterProfile';
 
 const P = CHARACTER.points;
 const C = CHARACTER.colors;
@@ -1026,7 +1026,16 @@ export class DaFeiYuRenderer {
     }
 
     // 5) Little clock keycap sitting on the keyboard
-    if (CHARACTER.clock.enabled) this.drawClockKeycap(ctx, layout);
+    if (CHARACTER.clock.enabled && this.clockSize !== 'off') {
+      if (CHARACTER.clock.style === 'keycap') this.drawClockKeycap(ctx, layout);
+      else this.drawClockUnderKeyboard(ctx, layout, CHARACTER.clock.style);
+    }
+  }
+
+  /** Set from the menu ('off' hides the clock). */
+  private clockSize: ClockSize = 'm';
+  public setClockSize(size: ClockSize): void {
+    this.clockSize = size;
   }
 
   /** HH:MM in CHARACTER.clock's time zone (fixed UTC offset, or the computer's local time). */
@@ -1038,13 +1047,114 @@ export class DaFeiYuRenderer {
   }
 
   /**
+   * Clock below the keyboard: a tag hanging from the front edge on a short string (swaying gently),
+   * or a slim nameplate fixed to the front edge. Same tilt as the keyboard.
+   */
+  private drawClockUnderKeyboard(
+    ctx: CanvasRenderingContext2D,
+    layout: DaFeiYuLayout,
+    style: 'tag' | 'plate',
+  ): void {
+    const c = CHARACTER.clock;
+    const k = this.clockSize === 'off' ? c.scale : CLOCK_SCALES[this.clockSize];
+    const text = this.clockText();
+    const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    ctx.save();
+    ctx.translate(layout.kbCenterX, layout.kbCenterY);
+    ctx.rotate(layout.kbTiltRad);
+    const edgeY = layout.kbHeight / 2 - 2;
+
+    if (style === 'tag') {
+      ctx.font = `700 ${12.5 * k}px "Segoe UI", system-ui, sans-serif`;
+      const w = Math.ceil(ctx.measureText(text).width) + 20 * k;
+      const h = 21 * k;
+      const string = 7 * k;
+      // gentle pendulum sway around the hanging point
+      const sway = Math.sin(now * 0.0017) * 0.07 + Math.sin(now * 0.0041) * 0.025;
+      ctx.translate(0, edgeY);
+      ctx.rotate(sway);
+      // string (two strands meeting at the tag hole)
+      ctx.strokeStyle = c.colors.outline;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(-5 * k, -1);
+      ctx.lineTo(0, string - 2.6 * k);
+      ctx.lineTo(5 * k, -1);
+      ctx.stroke();
+      const x = -w / 2;
+      const y = string;
+      // shadow, body
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(x + 1.2, y + 2.2, w, h, h / 2);
+      ctx.fill();
+      ctx.fillStyle = c.colors.top;
+      ctx.strokeStyle = c.colors.outline;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, h / 2);
+      ctx.fill();
+      ctx.stroke();
+      // little ring the string goes through, sitting on the tag's top edge
+      ctx.fillStyle = c.colors.wall;
+      ctx.beginPath();
+      ctx.arc(0, y - 1.2 * k, 2 * k, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // flower dot + digits
+      ctx.fillStyle = c.colors.accent;
+      ctx.beginPath();
+      ctx.arc(x + 7.5 * k, y + h / 2, 2.2 * k, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = c.colors.text;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 2.5 * k, y + h / 2 + 0.5);
+    } else {
+      ctx.font = `700 ${11.5 * k}px "Segoe UI", system-ui, sans-serif`;
+      const w = Math.ceil(ctx.measureText(text).width) + 22 * k;
+      const h = 16 * k;
+      const x = -w / 2;
+      const y = edgeY - 3;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+      ctx.beginPath();
+      ctx.roundRect(x + 1, y + 2, w, h, 5 * k);
+      ctx.fill();
+      const grad = ctx.createLinearGradient(0, y, 0, y + h);
+      grad.addColorStop(0, '#4a2a52');
+      grad.addColorStop(1, '#2c1834');
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = c.colors.outline;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 5 * k);
+      ctx.fill();
+      ctx.stroke();
+      // little screws, like a mounted badge
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      for (const sx of [x + 4 * k, x + w - 4 * k]) {
+        ctx.beginPath();
+        ctx.arc(sx, y + h / 2, 1.1 * k, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowColor = c.colors.accent;
+      ctx.shadowBlur = 6;
+      ctx.fillStyle = '#ffe3ee';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, y + h / 2 + 0.5);
+    }
+    ctx.restore();
+  }
+
+  /**
    * A wide keycap showing the time, standing on the keyboard's top edge (same tilt as the keyboard),
    * styled like the floating key bubbles so it reads as part of the scene.
    */
   private drawClockKeycap(ctx: CanvasRenderingContext2D, layout: DaFeiYuLayout): void {
     const c = CHARACTER.clock;
     const text = this.clockText();
-    const k = c.scale;
+    const k = this.clockSize === 'off' ? c.scale : CLOCK_SCALES[this.clockSize];
     const h = 22 * k;
     ctx.save();
     ctx.font = `700 ${13 * k}px "Segoe UI", system-ui, sans-serif`;

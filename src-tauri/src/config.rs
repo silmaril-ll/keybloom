@@ -157,6 +157,20 @@ pub fn normalize_tail_key_mode(raw: &str) -> String {
     }
 }
 
+/// Keybloom: size of the clock keycap on the keyboard ("off", "s", "m", "l").
+pub fn default_clock_size() -> String {
+    "m".to_string()
+}
+
+pub fn normalize_clock_size(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "off" => "off".to_string(),
+        "s" => "s".to_string(),
+        "l" => "l".to_string(),
+        _ => "m".to_string(),
+    }
+}
+
 pub fn default_tail_key_ids() -> Vec<String> {
     vec![
         "enter".to_string(),
@@ -223,6 +237,8 @@ pub struct AppSettings {
     pub tail_key_mode: String,
     #[serde(default = "default_tail_key_ids")]
     pub tail_key_ids: Vec<String>,
+    #[serde(default = "default_clock_size")]
+    pub clock_size: String,
     #[serde(default = "default_obs_enabled")]
     pub obs_enabled: bool,
     #[serde(default = "default_obs_port")]
@@ -272,6 +288,7 @@ impl Default for AppSettings {
             privacy_password_guard: default_privacy_password_guard(),
             tail_key_mode: default_tail_key_mode(),
             tail_key_ids: default_tail_key_ids(),
+            clock_size: default_clock_size(),
             obs_enabled: default_obs_enabled(),
             obs_port: default_obs_port(),
             obs_hide_pet: default_obs_hide_pet(),
@@ -325,6 +342,7 @@ pub fn load_settings() -> AppSettings {
             parsed.opacity = normalize_opacity(parsed.opacity);
             parsed.tail_key_mode = normalize_tail_key_mode(&parsed.tail_key_mode);
             parsed.tail_key_ids = normalize_tail_key_ids(&parsed.tail_key_ids);
+            parsed.clock_size = normalize_clock_size(&parsed.clock_size);
             parsed.render_mode = normalize_render_mode(&parsed.render_mode);
             parsed.live_chroma_color = normalize_live_chroma_color(&parsed.live_chroma_color);
             parsed.collar_color = normalize_collar_color(&parsed.collar_color);

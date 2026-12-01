@@ -1,4 +1,5 @@
 import './style.css';
+import { normalizeClockSize, type ClockSize } from './characterProfile';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { DEFAULT_TAIL_KEY_IDS, type KeyboardOrientation, type TailKeyMode } from './catEngine';
@@ -32,6 +33,7 @@ interface AppSettings {
   privacyPasswordGuard: boolean;
   tailKeyMode: TailKeyMode;
   tailKeyIds: string[];
+  clockSize?: ClockSize;
   obsEnabled: boolean;
   obsPort: number;
   obsHidePet: boolean;
@@ -91,6 +93,7 @@ let settings: AppSettings = {
   privacyPasswordGuard: true,
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
+  clockSize: 'm',
   obsEnabled: false,
   obsPort: 27421,
   obsHidePet: false,
@@ -386,6 +389,10 @@ function syncUI(): void {
   if (btnOpenTailPickerEl) {
     btnOpenTailPickerEl.classList.toggle('hidden', tailMode !== 'custom');
   }
+  const clockSize = normalizeClockSize(settings.clockSize);
+  document.querySelectorAll<HTMLButtonElement>('[data-clocksize]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.clocksize === clockSize);
+  });
 
   const activeCat = catList.find((c) => c.id === settings.catBreed) ?? catList[0];
   renderBreedPills();
@@ -686,6 +693,12 @@ async function bootstrap(): Promise<void> {
         tailModeAttr === 'off'
       ) {
         void applySettingsPatch({ tailKeyMode: tailModeAttr });
+        return;
+      }
+
+      const clockAttr = target.dataset.clocksize;
+      if (clockAttr) {
+        void applySettingsPatch({ clockSize: normalizeClockSize(clockAttr) });
         return;
       }
 

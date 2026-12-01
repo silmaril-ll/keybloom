@@ -18,6 +18,13 @@ export interface NormPoint {
   y: number;
 }
 
+/** Clock keycap size chosen in the menu. */
+export type ClockSize = 'off' | 's' | 'm' | 'l';
+export const CLOCK_SCALES: Record<Exclude<ClockSize, 'off'>, number> = { s: 1, m: 1.25, l: 1.5 };
+export function normalizeClockSize(raw: unknown): ClockSize {
+  return raw === 'off' || raw === 's' || raw === 'l' ? raw : 'm';
+}
+
 export interface CharacterProfile {
   /** Sprite URLs for the four expressions (all four must share the exact same pose & framing). */
   sprites: { idle: string; blink: string; shy: string; happy: string };
@@ -102,6 +109,12 @@ export interface CharacterProfile {
     enabled: boolean;
     /** Fixed UTC offset in hours (e.g. 8 = Beijing), or null for the computer's own time zone. */
     utcOffset: number | null;
+    /**
+     * 'keycap' = a wide key standing on the keyboard's top edge (uses corner/inset);
+     * 'tag' = a little tag hanging from the middle of the keyboard's front edge, swaying;
+     * 'plate' = a slim nameplate fixed to the middle of the front edge.
+     */
+    style: 'keycap' | 'tag' | 'plate';
     /** Which end of the keyboard's top edge it stands on, and how far in from that end (px). */
     corner: 'left' | 'right';
     inset: number;
@@ -176,6 +189,7 @@ export const CHARACTER: CharacterProfile = {
   clock: {
     enabled: true,
     utcOffset: 8,
+    style: 'keycap',
     corner: 'right',
     inset: 10,
     scale: 1.25,

@@ -329,6 +329,11 @@ export class KuroCatEngine {
     return { w: this.logicalW, h: this.logicalH };
   }
 
+  /** Keybloom: size of the clock keycap on the keyboard ('off' hides it). */
+  public setClockSize(size: import('./characterProfile').ClockSize): void {
+    this.dafeiyu.setClockSize(size);
+  }
+
   public setTailKeyConfig(mode: TailKeyMode, keyIds: readonly string[]): void {
     const valid: TailKeyMode =
       mode === 'custom' || mode === 'edge' || mode === 'off' ? mode : 'smart';

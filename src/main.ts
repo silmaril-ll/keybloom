@@ -1,4 +1,5 @@
 import './style.css';
+import { normalizeClockSize, type ClockSize } from './characterProfile';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -52,6 +53,7 @@ interface AppSettings {
   privacyPasswordGuard: boolean;
   tailKeyMode: TailKeyMode;
   tailKeyIds: string[];
+  clockSize?: ClockSize;
   obsEnabled?: boolean;
   obsPort?: number;
   obsHidePet?: boolean;
@@ -160,6 +162,7 @@ let settings: AppSettings = {
   privacyPasswordGuard: true,
   tailKeyMode: 'smart',
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
+  clockSize: 'm',
   liveCaptureEnabled: false,
   liveChromaColor: 'blue',
   liveHidePet: false,
@@ -643,6 +646,7 @@ function syncMenuUI(): void {
   engine.setHeadphones(shouldWearHeadphonesNow());
   engine.setKeyboardConfig(kbLayout, kbOrient);
   engine.setTailKeyConfig(tailMode, tailIds);
+  engine.setClockSize(normalizeClockSize(settings.clockSize));
   engine.setFpsCap(fpsCapNum);
   engine3d?.setFpsCap(fpsCapNum);
   if (!sliderDragging) {
