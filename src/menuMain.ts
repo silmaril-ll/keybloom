@@ -1,5 +1,12 @@
 import './style.css';
-import { normalizeClockSize, normalizeClockStyle, type ClockSize, type ClockStyle } from './characterProfile';
+import {
+  normalizeBubbleSize,
+  normalizeClockSize,
+  normalizeClockStyle,
+  type BubbleSize,
+  type ClockSize,
+  type ClockStyle,
+} from './characterProfile';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { DEFAULT_TAIL_KEY_IDS, type KeyboardOrientation, type TailKeyMode } from './catEngine';
@@ -35,6 +42,7 @@ interface AppSettings {
   tailKeyIds: string[];
   clockSize?: ClockSize;
   clockStyle?: ClockStyle;
+  bubbleSize?: BubbleSize;
   obsEnabled: boolean;
   obsPort: number;
   obsHidePet: boolean;
@@ -96,6 +104,7 @@ let settings: AppSettings = {
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   clockSize: 'm',
   clockStyle: 'plate',
+  bubbleSize: 's',
   obsEnabled: false,
   obsPort: 27421,
   obsHidePet: false,
@@ -399,6 +408,10 @@ function syncUI(): void {
   document.querySelectorAll<HTMLButtonElement>('[data-clockstyle]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.clockstyle === clockStyle);
   });
+  const bubbleSize = normalizeBubbleSize(settings.bubbleSize);
+  document.querySelectorAll<HTMLButtonElement>('[data-bubblesize]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.bubblesize === bubbleSize);
+  });
 
   const activeCat = catList.find((c) => c.id === settings.catBreed) ?? catList[0];
   renderBreedPills();
@@ -638,7 +651,7 @@ async function bootstrap(): Promise<void> {
     }
 
     const target = (e.target as HTMLElement).closest<HTMLElement>(
-      '[data-action], [data-breed], [data-rendermode], [data-collar], [data-headphonemode], [data-kblayout], [data-kborient], [data-tailmode], [data-clocksize], [data-clockstyle], [data-fpscap], [data-livechroma]',
+      '[data-action], [data-breed], [data-rendermode], [data-collar], [data-headphonemode], [data-kblayout], [data-kborient], [data-tailmode], [data-clocksize], [data-clockstyle], [data-bubblesize], [data-fpscap], [data-livechroma]',
     );
     if (!target) return;
 
@@ -711,6 +724,12 @@ async function bootstrap(): Promise<void> {
       const clockStyleAttr = target.dataset.clockstyle;
       if (clockStyleAttr) {
         void applySettingsPatch({ clockStyle: normalizeClockStyle(clockStyleAttr) });
+        return;
+      }
+
+      const bubbleAttr = target.dataset.bubblesize;
+      if (bubbleAttr) {
+        void applySettingsPatch({ bubbleSize: normalizeBubbleSize(bubbleAttr) });
         return;
       }
 

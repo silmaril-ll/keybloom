@@ -983,13 +983,15 @@ html.win7-ulw-mode .floating-side-menu {
 /* AI Coding Companion floating status pill (always pointer-events: none so click-through is never affected) */
 /* Keybloom: speech-bubble style, sized by --agent-bubble-scale (follows the clock size setting) */
 .agent-bubble {
-  --agent-bubble-scale: 1;
+  --agent-bubble-scale: 0.8;
   --agent-dot: #9bd23c;
   position: fixed;
   top: 6px;
   left: 50%;
   transform: translateX(-50%);
-  max-width: calc(100vw - 24px);
+  max-width: calc(100vw - 20px);
+  width: max-content;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: calc(7px * var(--agent-bubble-scale));
@@ -1002,7 +1004,10 @@ html.win7-ulw-mode .floating-side-menu {
   font-size: calc(16px * var(--agent-bubble-scale));
   font-weight: 700;
   line-height: 1.25;
-  white-space: nowrap;
+  /* wrap onto a second line instead of running off the window edge */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
   overflow: visible;
   pointer-events: none;
   box-shadow: 0 3px 0 #e3cfe6, 0 6px 14px rgba(0, 0, 0, 0.25);

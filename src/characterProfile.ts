@@ -24,6 +24,13 @@ export const CLOCK_SCALES: Record<Exclude<ClockSize, 'off'>, number> = { s: 1.35
 export function normalizeClockSize(raw: unknown): ClockSize {
   return raw === 'off' || raw === 's' || raw === 'l' ? raw : 'm';
 }
+/** Agent status bubble text size chosen in the menu. */
+export type BubbleSize = 's' | 'm' | 'l';
+export const BUBBLE_SCALES: Record<BubbleSize, number> = { s: 0.8, m: 0.95, l: 1.1 };
+export function normalizeBubbleSize(raw: unknown): BubbleSize {
+  return raw === 'm' || raw === 'l' ? raw : 's';
+}
+
 /** Clock style chosen in the menu. */
 export type ClockStyle = 'plate' | 'tag' | 'keycap';
 export function normalizeClockStyle(raw: unknown): ClockStyle {

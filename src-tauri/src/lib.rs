@@ -916,6 +916,7 @@ fn update_settings(app: AppHandle, state: State<'_, AppState>, mut patch: AppSet
     patch.opacity = config::normalize_opacity(patch.opacity);
     patch.clock_size = config::normalize_clock_size(&patch.clock_size);
     patch.clock_style = config::normalize_clock_style(&patch.clock_style);
+    patch.bubble_size = config::normalize_bubble_size(&patch.bubble_size);
     let clean_breed = sanitize_cat_id(&patch.cat_breed);
     patch.cat_breed = if cat_exists(&clean_breed) {
         clean_breed

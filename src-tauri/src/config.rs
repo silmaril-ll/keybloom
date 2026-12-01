@@ -171,6 +171,19 @@ pub fn normalize_clock_size(raw: &str) -> String {
     }
 }
 
+/// Keybloom: agent status bubble text size ("s", "m", "l").
+pub fn default_bubble_size() -> String {
+    "s".to_string()
+}
+
+pub fn normalize_bubble_size(raw: &str) -> String {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "m" => "m".to_string(),
+        "l" => "l".to_string(),
+        _ => "s".to_string(),
+    }
+}
+
 /// Keybloom: clock style ("plate", "tag", "keycap").
 pub fn default_clock_style() -> String {
     "plate".to_string()
@@ -254,6 +267,8 @@ pub struct AppSettings {
     pub clock_size: String,
     #[serde(default = "default_clock_style")]
     pub clock_style: String,
+    #[serde(default = "default_bubble_size")]
+    pub bubble_size: String,
     #[serde(default = "default_obs_enabled")]
     pub obs_enabled: bool,
     #[serde(default = "default_obs_port")]
@@ -305,6 +320,7 @@ impl Default for AppSettings {
             tail_key_ids: default_tail_key_ids(),
             clock_size: default_clock_size(),
             clock_style: default_clock_style(),
+            bubble_size: default_bubble_size(),
             obs_enabled: default_obs_enabled(),
             obs_port: default_obs_port(),
             obs_hide_pet: default_obs_hide_pet(),
@@ -360,6 +376,7 @@ pub fn load_settings() -> AppSettings {
             parsed.tail_key_ids = normalize_tail_key_ids(&parsed.tail_key_ids);
             parsed.clock_size = normalize_clock_size(&parsed.clock_size);
             parsed.clock_style = normalize_clock_style(&parsed.clock_style);
+            parsed.bubble_size = normalize_bubble_size(&parsed.bubble_size);
             parsed.render_mode = normalize_render_mode(&parsed.render_mode);
             parsed.live_chroma_color = normalize_live_chroma_color(&parsed.live_chroma_color);
             parsed.collar_color = normalize_collar_color(&parsed.collar_color);

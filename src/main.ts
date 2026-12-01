@@ -1,5 +1,13 @@
 import './style.css';
-import { normalizeClockSize, normalizeClockStyle, type ClockSize, type ClockStyle } from './characterProfile';
+import {
+  BUBBLE_SCALES,
+  normalizeBubbleSize,
+  normalizeClockSize,
+  normalizeClockStyle,
+  type BubbleSize,
+  type ClockSize,
+  type ClockStyle,
+} from './characterProfile';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
@@ -55,6 +63,7 @@ interface AppSettings {
   tailKeyIds: string[];
   clockSize?: ClockSize;
   clockStyle?: ClockStyle;
+  bubbleSize?: BubbleSize;
   obsEnabled?: boolean;
   obsPort?: number;
   obsHidePet?: boolean;
@@ -165,6 +174,7 @@ let settings: AppSettings = {
   tailKeyIds: [...DEFAULT_TAIL_KEY_IDS],
   clockSize: 'm',
   clockStyle: 'plate',
+  bubbleSize: 's',
   liveCaptureEnabled: false,
   liveChromaColor: 'blue',
   liveHidePet: false,
@@ -649,11 +659,8 @@ function syncMenuUI(): void {
   engine.setKeyboardConfig(kbLayout, kbOrient);
   engine.setTailKeyConfig(tailMode, tailIds);
   engine.setClockSize(normalizeClockSize(settings.clockSize));
-  // Keybloom: agent status bubble text size follows the clock size (off -> medium)
-  agentBubbleEl?.style.setProperty(
-    '--agent-bubble-scale',
-    String({ off: 1, s: 0.85, m: 1, l: 1.2 }[normalizeClockSize(settings.clockSize)]),
-  );
+  // Keybloom: agent status bubble text size (its own setting, independent of the clock)
+  agentBubbleEl?.style.setProperty('--agent-bubble-scale', String(BUBBLE_SCALES[normalizeBubbleSize(settings.bubbleSize)]));
   engine.setClockStyle(normalizeClockStyle(settings.clockStyle));
   engine.setFpsCap(fpsCapNum);
   engine3d?.setFpsCap(fpsCapNum);
