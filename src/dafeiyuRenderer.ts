@@ -1062,7 +1062,7 @@ export class DaFeiYuRenderer {
     style: 'tag' | 'plate',
   ): void {
     const c = CHARACTER.clock;
-    const k = this.clockSize === 'off' ? c.scale : CLOCK_SCALES[this.clockSize];
+    let k = this.clockSize === 'off' ? c.scale : CLOCK_SCALES[this.clockSize];
     const text = this.clockText();
     const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
     ctx.save();
@@ -1071,6 +1071,8 @@ export class DaFeiYuRenderer {
     const edgeY = layout.kbHeight / 2 - 2;
 
     if (style === 'tag') {
+      // the hanging tag needs string + body height; keep it inside the ~50px below the keyboard
+      k = Math.min(k, 1.75);
       ctx.font = `700 ${12.5 * k}px "Segoe UI", system-ui, sans-serif`;
       const w = Math.ceil(ctx.measureText(text).width) + 20 * k;
       const h = 21 * k;
@@ -1144,7 +1146,7 @@ export class DaFeiYuRenderer {
         ctx.fill();
       }
       ctx.shadowColor = c.colors.accent;
-      ctx.shadowBlur = 6;
+      ctx.shadowBlur = 3;
       ctx.fillStyle = '#ffe3ee';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

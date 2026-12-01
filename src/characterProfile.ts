@@ -20,7 +20,7 @@ export interface NormPoint {
 
 /** Clock keycap size chosen in the menu. */
 export type ClockSize = 'off' | 's' | 'm' | 'l';
-export const CLOCK_SCALES: Record<Exclude<ClockSize, 'off'>, number> = { s: 1, m: 1.25, l: 1.5 };
+export const CLOCK_SCALES: Record<Exclude<ClockSize, 'off'>, number> = { s: 1.35, m: 1.7, l: 2.05 };
 export function normalizeClockSize(raw: unknown): ClockSize {
   return raw === 'off' || raw === 's' || raw === 'l' ? raw : 'm';
 }
